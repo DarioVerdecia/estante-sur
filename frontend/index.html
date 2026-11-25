@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Estante Sur, librería por géneros</title>
+  <meta name="description" content="Librería virtual de ejemplo: catálogo por géneros, filtros y carrito.">
+  <script>
+    /* Se aplica el tema antes de pintar para que no haya destello al cargar. */
+    (function () {
+      var theme = "light";
+      try {
+        theme = localStorage.getItem("estante-sur-tema")
+          || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+  <script src="js/auth.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">Estante Sur</a>
+  </header>
+
+  <!-- Siempre visible: búsqueda, tema y carrito -->
+  <div class="dock" id="dock" role="toolbar" aria-label="Acciones rápidas">
+    <div class="dock-item">
+      <button class="dock-btn" id="search-open" type="button" aria-label="Buscar libros"
+              aria-expanded="false" aria-controls="search-panel" title="Buscar (tecla /)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </button>
+      <div class="search-panel" id="search-panel" role="search">
+        <input type="search" id="search-input" placeholder="Buscar por título o autor"
+               aria-label="Buscar por título o autor" autocomplete="off" tabindex="-1">
+        <button class="search-clear" id="search-clear" type="button" aria-label="Borrar búsqueda" tabindex="-1">&times;</button>
+      </div>
+    </div>
+
+    <button class="dock-btn" id="theme-toggle" type="button" aria-label="Cambiar a modo oscuro" title="Modo oscuro">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+    </button>
+
+    <button class="dock-btn" id="account-open" type="button" aria-label="Iniciar sesión o crear cuenta" title="Cuenta" data-signed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-4 3.6-6.2 7.5-6.2s6.9 2.2 7.5 6.2"/></svg>
+    </button>
+
+    <button class="dock-btn" id="cart-open" type="button" aria-label="Abrir carrito, 0 artículos" title="Carrito">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2 11h10.5l2-8H7"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+      <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Elige un género y el estante responde</h1>
+      <p class="lede" id="lede">Cargando el catálogo.</p>
+
+      <div class="shelf" id="shelf" role="group" aria-label="Estante con todos los libros"></div>
+      <div class="shelf-board" aria-hidden="true"></div>
+      <p class="shelf-caption" id="shelf-caption">Pasa el cursor por un lomo para ver qué libro es.</p>
+
+      <nav class="tabs" id="tabs" aria-label="Géneros literarios"></nav>
+    </section>
+
+    <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+      <h2 class="visually-hidden" id="catalog-title">Catálogo</h2>
+
+      <form class="filters" id="filters" autocomplete="off">
+        <label class="field">
+          <span>Autor</span>
+          <select id="f-author"><option value="">Todos</option></select>
+        </label>
+        <label class="field">
+          <span>Editorial</span>
+          <select id="f-publisher"><option value="">Todas</option></select>
+        </label>
+        <label class="field">
+          <span id="f-price-label">Precio máximo</span>
+          <input type="range" id="f-price" min="0" max="6000" step="100" value="6000">
+        </label>
+        <label class="field">
+          <span>Ordenar por</span>
+          <select id="f-sort">
+            <option value="title">Título, de la A a la Z</option>
+            <option value="price_asc">Precio, de menor a mayor</option>
+            <option value="price_desc">Precio, de mayor a menor</option>
+            <option value="year_desc">Año, más reciente primero</option>
+            <option value="year_asc">Año, más antiguo primero</option>
+          </select>
+        </label>
+      </form>
+
+      <div class="results-row">
+        <p id="result-count" aria-live="polite"></p>
+        <span class="chip" id="search-chip" hidden>
+          Búsqueda: <strong id="search-chip-text"></strong>
+          <button type="button" id="search-chip-clear" aria-label="Quitar la búsqueda">&times;</button>
+        </span>
+        <button class="link-btn" id="clear-filters" type="button" hidden>Quitar filtros</button>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="empty" id="empty" hidden>
+        <p class="empty-title">No hay libros con esos filtros.</p>
+        <p>Quita algún filtro o prueba con otro título o autor.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Estante Sur es una librería ficticia, creada como proyecto de portafolio. Los precios están en pesos cubanos (CUP) y son de ejemplo.</p>
+  </footer>
+
+  <dialog id="book-dialog" aria-labelledby="dlg-title">
+    <div class="detail" id="detail"></div>
+  </dialog>
+
+  <dialog id="auth-dialog" class="auth-dialog" aria-labelledby="auth-title">
+    <div class="auth" id="auth-panel"></div>
+  </dialog>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Tu carrito</h2>
+      <button class="icon-btn" id="cart-close" type="button" aria-label="Cerrar carrito">&times;</button>
+    </div>
+    <div class="drawer-body" id="cart-items"></div>
+    <div class="drawer-foot">
+      <p class="total-row"><span>Total</span><strong id="cart-total">0&nbsp;CUP</strong></p>
+      <button class="btn" id="checkout" type="button" disabled>Hacer pedido</button>
+      <p class="note" id="checkout-note">Inicia sesión para poder hacer pedidos. Los pedidos estarán disponibles pronto.</p>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
