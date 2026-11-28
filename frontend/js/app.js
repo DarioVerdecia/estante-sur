@@ -8,8 +8,11 @@ const THEME_KEY = "estante-sur-tema";
 
 // Si la página se abre desde otro lugar (archivo local, Live Server, vista previa de VS Code),
 // la API se pide al servidor de FastAPI. Si la sirve el propio servidor, se usa la ruta relativa.
+// Si la página se abre desde otro equipo (el teléfono por la IP de la red o por un túnel) la API es el mismo origen;
+// solo en el propio PC con otro puerto (Live Server) se usa 127.0.0.1:8000.
+const IS_LOCAL_HOST = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 const SERVED_BY_API = (location.protocol === "http:" || location.protocol === "https:")
-  && (location.port === "8000" || location.port === "");
+  && (!IS_LOCAL_HOST || location.port === "8000" || location.port === "");
 const API_BASE = SERVED_BY_API ? window.location.origin : "http://127.0.0.1:8000";
 
 const $ = (selector, root = document) => root.querySelector(selector);
