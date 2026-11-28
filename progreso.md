@@ -75,6 +75,8 @@ Pedido de Darío: que el sitio funcione bien en teléfonos, sobre todo en pantal
 - frontend/js/app.js: estado, API (API_BASE), tema, búsqueda, estante, filtros, ficha, carrito, efectos.
 - frontend/js/auth.js: cuenta de usuario (ventana de registro/inicio de sesión, token en localStorage
   "estante-sur-sesion", envía Authorization: Bearer). Se carga después de app.js y usa sus globals.
+- frontend/js/pedidos.js: botón Hacer pedido, ventana de pedido, confirmación y Mis pedidos (dentro de la cuenta).
+- app/orders.py: POST /api/orders (crear pedido) y GET /api/orders (mis pedidos), con sesión. Los precios y el stock los decide solo el servidor, en una transacción.
 - app/auth.py: rutas /api/auth/register, /login, /me, /logout; hash scrypt; sesiones con token aleatorio
   (en la base solo se guarda su SHA-256); límite de 5 intentos fallidos por 10 min. current_user() sirve
   para proteger rutas (pedidos, panel admin). La tabla sessions se crea desde app/db.py (SESSIONS_SQL).
@@ -91,14 +93,35 @@ Pedido de Darío: que el sitio funcione bien en teléfonos, sobre todo en pantal
   herramientas de PowerShell empezaron a fallar con "Access is denied" y Darío estaba usando la
   pantalla (vídeo), así que no se insistió.
 
+## Pedidos (2026-11-28): HECHO, falta probarlo en tu Brave
+
+Pedido de Darío: pedidos realistas para un proyecto de portafolio en Cuba. Entrega en la tienda o a domicilio; pago en efectivo al recibir o por transferencia. No hay pasarela de pago y no se pide ni se guarda ningún dato de tarjeta o cuenta bancaria.
+
+- Flujo: el carrito se convierte en pedido con la sesión iniciada. Sin sesión, el botón abre la cuenta.
+- Ventana de pedido: resumen, nombre (viene de la cuenta), celular cubano de 8 dígitos (se admite +53), entrega (la dirección solo se pide para domicilio), pago y notas opcionales.
+- Confirmación con el número de pedido y lo que pasa después según la entrega y el pago.
+- Mis pedidos, dentro de la cuenta: estado, fecha, total y libros. Un pedido con transferencia pendiente dice "Esperando la transferencia".
+- Si alguien compra el stock mientras preparas el pedido, el servidor lo rechaza, la ventana se cierra, el carrito se ajusta y aparece un aviso.
+- Base de datos: schema.sql y app/db.py añaden columnas a orders. Tu libreria.db las recibe sola al arrancar el servidor, sin perder datos.
+- Versión de caché: ?v=20261128 en las cuatro referencias. Tras actualizar, recarga con Ctrl+F5.
+
+Cómo se probó:
+- API: 31 comprobaciones contra copias del proyecto (base nueva y base antigua migrada). Todas correctas.
+- Migración: base creada con el esquema original, con una fila previa que se conserva.
+- Navegador: flujo completo con la página real en un navegador simulado (jsdom): 20 comprobaciones, sin errores de JavaScript. No se ha probado en Brave ni en teléfono.
+
+Pendiente:
+- Probar el flujo en el Brave de Darío y en el teléfono (carrito, pedido, Mis pedidos).
+- Panel administrativo: cambiar el estado de los pedidos (pending, paid, shipped, delivered, cancelled), crear el primer administrador y CRUD de libros.
+
 ## Estado actual
 
 - [x] Backend completo para el catálogo (API de libros, géneros, autores, editoriales; filtros; orden)
 - [x] Frontend rediseñado (ver arriba)
 - [x] Adaptación a teléfonos y pantallas alargadas (ver "Adaptación a móvil"); falta verla en el teléfono real
 - [ ] Revisión visual final del rediseño en el Brave de Darío y ajustes que pida
-- [x] Registro e inicio de sesión: escrito (backend app/auth.py, frontend js/auth.js); PENDIENTE de probar en el navegador
-- [ ] Pedidos reales con descuento de inventario
+- [x] Registro e inicio de sesión: escrito (backend app/auth.py, frontend js/auth.js); probado en un navegador simulado, falta el Brave de Darío
+- [x] Pedidos reales con descuento de inventario (ver "Pedidos (2026-11-28)"; falta el Brave de Darío)
 - [ ] Panel administrativo
 - [ ] Ficha de libro como página propia
 - [ ] Pruebas finales, README y GitHub
@@ -126,3 +149,4 @@ Pedido de Darío: que el sitio funcione bien en teléfonos, sobre todo en pantal
   ficha como hoja con botón de cerrar fijo, zonas táctiles de 44 px, sin hover pegado, zonas seguras, API_BASE para
   acceso desde otros equipos. Se creó el repositorio git (la carpeta no lo era) con commit base 3ce649e. Probado en Chrome
   sin interfaz en 7 tamaños; falta el teléfono real. Detalle en PROJECTS-LIBRERIA.md.
+- 2026-11-28 | Claude (chat) | Pedidos: backend (ruta /api/orders, stock en transacción, migración de columnas) y frontend (ventana de pedido, confirmación y Mis pedidos). Detalle en la sección Pedidos y en PROJECTS-LIBRERIA.md.
