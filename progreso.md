@@ -63,6 +63,8 @@ Pedido de Darío: que el sitio funcione bien en teléfonos, sobre todo en pantal
 - Todo el CSS responsive está agrupado al final de styles.css, bajo el título "Adaptación a pantallas".
 - Cómo se probó: Chrome sin interfaz controlado por CDP (script en la carpeta temporal, no forma parte del proyecto)
   en 320, 360, 390, 412, 844x390 horizontal, 768 y 1366 px: sin desbordes ni errores, capturas revisadas.
+- Caché del teléfono: index.html carga styles.css, app.js y auth.js con ?v=20261127. Al cambiar el CSS o el JS,
+  subir ese número en las tres referencias para que los teléfonos descarguen la versión nueva.
 - Falta: verlo en el teléfono real de Darío (por el túnel, con el servidor corriendo en el puerto del túnel).
 
 ## Archivos del frontend
