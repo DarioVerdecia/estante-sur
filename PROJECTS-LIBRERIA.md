@@ -36,8 +36,8 @@ Luego abrir http://127.0.0.1:8000
 - [x] API de libros, géneros, autores y editoriales con filtros y orden
 - [x] Primer boceto del frontend: estante, pestañas, filtros, ficha, carrito
 - [x] Adaptación a teléfonos y pantallas alargadas (barra inferior, ficha como hoja)
-- [ ] Registro e inicio de sesión
-- [ ] Pedidos reales con descuento de inventario
+- [x] Registro e inicio de sesión (probado en un navegador simulado; falta el Brave de Darío)
+- [x] Pedidos reales con descuento de inventario (falta probarlo en el Brave de Darío)
 - [ ] Panel administrativo (crear, leer, actualizar y eliminar libros y pedidos)
 - [ ] Ficha de libro como página propia (hoy es una ventana emergente)
 - [ ] Pruebas, README final, repositorio en GitHub
@@ -129,3 +129,8 @@ Luego abrir http://127.0.0.1:8000
 - Todo pedido nace como 'pending'. El paso de pending a paid, shipped, delivered o cancelled (panel administrativo) queda pendiente.
 - Probado: prueba automática con 31 comprobaciones contra copias del proyecto, con una base nueva y con una base antigua migrada; todas correctas. La migración se probó con una base creada con el esquema original de git: la fila previa se conserva y las columnas nuevas quedan con sus valores por defecto. Tu servidor del puerto 8000 se recargó solo (run.bat usa --reload) y ya aplicó la migración a tu libreria.db, que sigue sin pedidos.
 - Pendiente: frontend (botón Hacer pedido, ventana de confirmación y Mis pedidos dentro de la cuenta).
+
+### 2026-11-28 | Claude (chat de Claude Desktop) | Pedidos: frontend
+- Cambios: frontend/js/pedidos.js (nuevo) con el botón Hacer pedido, la ventana de pedido con validación, la confirmación y "Mis pedidos" dentro de la cuenta. index.html: ventana de pedido, script nuevo y versión de caché 20261128. app.js: evento carrito:cambio y refreshCatalog (recarga el stock tras un pedido). auth.js: eventos sesion:cambio y cuenta:mostrada, sección Mis pedidos; sale el texto "estarán disponibles pronto". styles.css: estilos de pedidos.
+- Probado: flujo completo en un navegador simulado (jsdom) con la página real y el servidor real: 20 comprobaciones correctas, incluido el caso de stock agotado mientras se prepara el pedido. Sin errores de JavaScript. Sintaxis de los tres scripts comprobada con Node.
+- Pendiente: probarlo en el Brave de Darío y en el teléfono. Después, el panel administrativo.

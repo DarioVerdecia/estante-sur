@@ -12,7 +12,6 @@ const authEl = {
   open: $("#account-open"),
   dialog: $("#auth-dialog"),
   panel: $("#auth-panel"),
-  note: $("#checkout-note"),
 };
 
 const auth = { token: null, user: null };
@@ -93,9 +92,6 @@ function syncAccountUI() {
     signed ? `Cuenta de ${auth.user.full_name}` : "Iniciar sesión o crear cuenta",
   );
   authEl.open.title = signed ? "Mi cuenta" : "Cuenta";
-  authEl.note.textContent = signed
-    ? `Sesión iniciada como ${auth.user.full_name}. Los pedidos estarán disponibles pronto.`
-    : "Inicia sesión para poder hacer pedidos. Los pedidos estarán disponibles pronto.";
 }
 
 function setSession(token, user) {
@@ -103,6 +99,7 @@ function setSession(token, user) {
   auth.user = user;
   writeStoredToken(token);
   syncAccountUI();
+  document.dispatchEvent(new Event("sesion:cambio"));
 }
 
 async function restoreSession() {
@@ -160,12 +157,17 @@ function accountHTML(user) {
     <h2 id="auth-title">Tu cuenta</h2>
     <p class="auth-name">${esc(user.full_name)}</p>
     <p class="auth-email">${esc(user.email)}</p>
+    <section class="my-orders" aria-labelledby="orders-title">
+      <h3 id="orders-title">Mis pedidos</h3>
+      <div class="orders-list" id="my-orders"></div>
+    </section>
     <button class="btn" type="button" data-logout>Cerrar sesión</button>
     </div>`;
 }
 
 function renderAuth(mode, email = "") {
   authEl.panel.innerHTML = mode === "account" ? accountHTML(auth.user) : formHTML(mode, email);
+  if (mode === "account") document.dispatchEvent(new Event("cuenta:mostrada"));
 }
 
 function openAuth() {

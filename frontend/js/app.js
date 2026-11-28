@@ -347,6 +347,7 @@ function removeFromCart(id) {
 }
 
 function renderCart() {
+  document.dispatchEvent(new Event("carrito:cambio"));
   const items = Object.values(state.cart);
   const units = cartUnits();
 
@@ -573,6 +574,18 @@ async function fetchBooks() {
     el.empty.hidden = false;
     el.empty.innerHTML = `<p class="empty-title">No se pudo cargar el catálogo.</p>
       <p>Comprueba que el servidor esté en marcha y recarga la página.</p>`;
+  }
+}
+
+// Vuelve a pedir el catálogo (tras un pedido) para que el stock que se ve sea el real
+async function refreshCatalog() {
+  try {
+    const books = await api("/api/books", { limit: 200 });
+    state.all = books;
+    state.byId = new Map(books.map((b) => [b.id, b]));
+    fetchBooks();
+  } catch {
+    /* sin conexión: el catálogo se actualiza al recargar la página */
   }
 }
 

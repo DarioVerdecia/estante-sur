@@ -20,9 +20,10 @@
       if (tc) tc.content = theme === "dark" ? "#10171B" : "#E4EAE8";
     })();
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261127">
-  <script src="js/app.js?v=20261127" defer></script>
-  <script src="js/auth.js?v=20261127" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=20261128">
+  <script src="js/app.js?v=20261128" defer></script>
+  <script src="js/auth.js?v=20261128" defer></script>
+  <script src="js/pedidos.js?v=20261128" defer></script>
 </head>
 <body>
   <header class="top">
@@ -128,6 +129,10 @@
     <div class="auth" id="auth-panel"></div>
   </dialog>
 
+  <dialog id="checkout-dialog" class="checkout-dialog" aria-labelledby="checkout-title">
+    <div class="checkout" id="checkout-panel"></div>
+  </dialog>
+
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" aria-labelledby="drawer-title">
     <div class="drawer-head">
@@ -138,7 +143,7 @@
     <div class="drawer-foot">
       <p class="total-row"><span>Total</span><strong id="cart-total">0&nbsp;CUP</strong></p>
       <button class="btn" id="checkout" type="button" disabled>Hacer pedido</button>
-      <p class="note" id="checkout-note">Inicia sesión para poder hacer pedidos. Los pedidos estarán disponibles pronto.</p>
+      <p class="note" id="checkout-note">Añade libros al carrito para hacer un pedido.</p>
     </div>
   </aside>
 
