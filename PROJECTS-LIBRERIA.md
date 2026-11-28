@@ -121,3 +121,11 @@ Luego abrir http://127.0.0.1:8000
   abiertos y revisados en captura. Lógica de API_BASE comprobada con 7 casos.
 - No probado: un teléfono físico, el teclado real, Safari de iPhone.
 - Pendiente: ver el resultado en el teléfono de Darío (recargar la página con el servidor del túnel en marcha).
+
+### 2026-11-28 | Claude (chat de Claude Desktop) | Pedidos: backend
+- Pedido de Darío: seguir con los pedidos, pensado como proyecto de portafolio realista para Cuba. Entrega en la tienda o a domicilio; pago en efectivo al recibir o por transferencia. No hay pasarela de pago ni se pide ningún dato de tarjeta.
+- Cambios: app/orders.py nuevo, con POST /api/orders (crear pedido) y GET /api/orders (mis pedidos), ambos con sesión. app/main.py incluye el router. app/db.py añade a una base ya existente las columnas nuevas de orders (migración que no borra datos). schema.sql trae las mismas columnas para bases nuevas.
+- Reglas del servidor: los precios salen siempre de la base de datos; el stock se comprueba y se descuenta dentro de una transacción (BEGIN IMMEDIATE), así que si un libro no alcanza no se crea nada y el mensaje dice cuál es; si un libro viene repetido en varias líneas se suman sus ejemplares; máximo 20 ejemplares por libro y 30 libros distintos por pedido; con entrega a domicilio la dirección es obligatoria; el celular debe ser cubano de 8 dígitos (se admite +53).
+- Todo pedido nace como 'pending'. El paso de pending a paid, shipped, delivered o cancelled (panel administrativo) queda pendiente.
+- Probado: prueba automática con 31 comprobaciones contra copias del proyecto, con una base nueva y con una base antigua migrada; todas correctas. La migración se probó con una base creada con el esquema original de git: la fila previa se conserva y las columnas nuevas quedan con sus valores por defecto. Tu servidor del puerto 8000 se recargó solo (run.bat usa --reload) y ya aplicó la migración a tu libreria.db, que sigue sin pedidos.
+- Pendiente: frontend (botón Hacer pedido, ventana de confirmación y Mis pedidos dentro de la cuenta).

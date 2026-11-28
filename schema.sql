@@ -45,7 +45,15 @@ CREATE TABLE orders (
     status TEXT NOT NULL DEFAULT 'pending'
         CHECK (status IN ('pending', 'paid', 'shipped', 'delivered', 'cancelled')),
     total INTEGER NOT NULL CHECK (total >= 0),
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    customer_name TEXT NOT NULL DEFAULT '',
+    customer_phone TEXT NOT NULL DEFAULT '',
+    delivery_method TEXT NOT NULL DEFAULT 'pickup'
+        CHECK (delivery_method IN ('pickup', 'delivery')),
+    delivery_address TEXT NOT NULL DEFAULT '',
+    payment_method TEXT NOT NULL DEFAULT 'cash'
+        CHECK (payment_method IN ('cash', 'transfer')),
+    notes TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE order_items (

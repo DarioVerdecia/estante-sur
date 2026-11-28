@@ -19,6 +19,25 @@ CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 """
 
 
+# Columnas de pedidos añadidas después del primer esquema. init_db solo ejecuta schema.sql
+# cuando libreria.db todavía no existe, así que una base ya creada las recibe aquí, sin perder datos.
+ORDER_COLUMNS = {
+    "customer_name": "TEXT NOT NULL DEFAULT ''",
+    "customer_phone": "TEXT NOT NULL DEFAULT ''",
+    "delivery_method": "TEXT NOT NULL DEFAULT 'pickup' CHECK (delivery_method IN ('pickup', 'delivery'))",
+    "delivery_address": "TEXT NOT NULL DEFAULT ''",
+    "payment_method": "TEXT NOT NULL DEFAULT 'cash' CHECK (payment_method IN ('cash', 'transfer'))",
+    "notes": "TEXT NOT NULL DEFAULT ''",
+}
+
+
+def _migrate_orders(conn: sqlite3.Connection) -> None:
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(orders)")}
+    for name, definition in ORDER_COLUMNS.items():
+        if name not in existing:
+            conn.execute(f"ALTER TABLE orders ADD COLUMN {name} {definition}")
+
+
 def normalize(text: str | None) -> str:
     """Minúsculas y sin tildes, para que 'garcia' encuentre 'García'."""
     if text is None:
@@ -42,6 +61,7 @@ def init_db() -> None:
         if is_new:
             conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
         conn.executescript(SESSIONS_SQL)
+        _migrate_orders(conn)
         conn.commit()
     finally:
         conn.close()
