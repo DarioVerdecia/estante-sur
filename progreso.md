@@ -16,8 +16,11 @@ Precios en CUP (pesos cubanos). Ruta en la laptop de Darío: C:\Users\Dario\Desk
 - Doble clic en run.bat, o: venv\Scripts\activate, luego uvicorn app.main:app --reload
 - Abrir http://127.0.0.1:8000 (si se abre frontend/index.html como archivo, también funciona: usa CORS).
 - Reiniciar datos de prueba: python seed.py (borra y recrea libreria.db).
-- Los archivos del frontend están guardados con finales de línea CRLF (Windows). Al editarlos con
-  scripts, normalizar a LF para buscar y volver a CRLF al guardar.
+- Control de versiones: git local en la rama main (sin remoto). Hacer un commit después de cada cambio
+  (git add -A y git commit -m "mensaje"). Para ver el historial: git log --oneline. Para volver a un estado
+  anterior de los archivos: git checkout <commit> -- . (o git revert <commit> para deshacer solo un cambio).
+- Los archivos están guardados con finales de línea LF (comprobado el 2026-11-27); git en Windows avisa de una
+  conversión a CRLF, es normal. Al editar con scripts, usar rutas absolutas.
 - Al terminar la sesión del 2026-11-21 puede quedar un servidor uvicorn corriendo en una ventana
   minimizada (puerto 8000). Si run.bat dice que el puerto está ocupado, cerrar ese proceso.
 
@@ -41,9 +44,26 @@ Precios en CUP (pesos cubanos). Ruta en la laptop de Darío: C:\Users\Dario\Desk
    deslizamiento al entrar en pantalla (IntersectionObserver); ficha del libro que se abre y se cierra
    con transición; cajón del carrito; pestañas con transición. Todo se desactiva con
    prefers-reduced-motion.
-7. Adaptable a teléfono: el dock se mantiene a la derecha (botones de 44 px) y el contenido reserva
+7. Adaptable a teléfono (versión inicial, REEMPLAZADA por la sección "Adaptación a móvil"): el dock se mantenía a la derecha (botones de 44 px) y el contenido reservaba
    espacio a su lado (variable --pad-r); cuadrícula de 2 columnas; filtros en 2 columnas; el estante
    se desplaza de lado. En pantallas táctiles el texto de ayuda del estante dice "Toca un lomo...".
+
+## Adaptación a móvil (2026-11-27): HECHO
+
+Pedido de Darío: que el sitio funcione bien en teléfonos, sobre todo en pantallas pequeñas y alargadas.
+
+- Hasta 640 px el dock pasa a ser una barra inferior (lupa, tema, cuenta, carrito) y el contenido usa todo
+  el ancho. Entre 641 y 1279 px el dock sigue vertical a la derecha reservando 88 px; desde 1280 px, igual que antes.
+- La búsqueda se abre arriba a todo lo ancho (el teclado no la tapa); Enter cierra el teclado y va a los resultados.
+- La ficha del libro es una hoja inferior en teléfono; la zona que se desplaza es .detail-body y el botón de
+  cerrar queda fuera de ella, siempre visible. La ventana de cuenta usa lo mismo con .auth-body.
+- Zonas táctiles de 44 px o más (con puntero táctil, en cualquier tamaño). Sin hover pegado (@media (hover: none)).
+- Zonas seguras (env(safe-area-inset-*)), meta viewport con viewport-fit=cover e interactive-widget=resizes-content,
+  theme-color que sigue al tema, fondo que no se desplaza con ficha o carrito abiertos (@media (pointer: coarse)).
+- Todo el CSS responsive está agrupado al final de styles.css, bajo el título "Adaptación a pantallas".
+- Cómo se probó: Chrome sin interfaz controlado por CDP (script en la carpeta temporal, no forma parte del proyecto)
+  en 320, 360, 390, 412, 844x390 horizontal, 768 y 1366 px: sin desbordes ni errores, capturas revisadas.
+- Falta: verlo en el teléfono real de Darío (por el túnel, con el servidor corriendo en el puerto del túnel).
 
 ## Archivos del frontend
 
@@ -73,6 +93,7 @@ Precios en CUP (pesos cubanos). Ruta en la laptop de Darío: C:\Users\Dario\Desk
 
 - [x] Backend completo para el catálogo (API de libros, géneros, autores, editoriales; filtros; orden)
 - [x] Frontend rediseñado (ver arriba)
+- [x] Adaptación a teléfonos y pantallas alargadas (ver "Adaptación a móvil"); falta verla en el teléfono real
 - [ ] Revisión visual final del rediseño en el Brave de Darío y ajustes que pida
 - [x] Registro e inicio de sesión: escrito (backend app/auth.py, frontend js/auth.js); PENDIENTE de probar en el navegador
 - [ ] Pedidos reales con descuento de inventario
@@ -99,3 +120,7 @@ Precios en CUP (pesos cubanos). Ruta en la laptop de Darío: C:\Users\Dario\Desk
   router en main.py, CORS con POST y cabecera Authorization) y frontend (botón de cuenta en el dock, ventana con
   pestañas, js/auth.js). "Hacer pedido" sigue desactivado hasta el paso de pedidos. No se pudo ejecutar nada
   (PowerShell sin acceso): falta probar el flujo completo. Detalle en PROJECTS-LIBRERIA.md.
+- 2026-11-27 | Claude (chat de Claude Desktop) | Adaptación a teléfonos y pantallas alargadas: dock inferior, búsqueda arriba,
+  ficha como hoja con botón de cerrar fijo, zonas táctiles de 44 px, sin hover pegado, zonas seguras, API_BASE para
+  acceso desde otros equipos. Se creó el repositorio git (la carpeta no lo era) con commit base 3ce649e. Probado en Chrome
+  sin interfaz en 7 tamaños; falta el teléfono real. Detalle en PROJECTS-LIBRERIA.md.
