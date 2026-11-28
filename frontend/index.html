@@ -2,8 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#E4EAE8">
   <title>Estante Sur, librería por géneros</title>
   <meta name="description" content="Librería virtual de ejemplo: catálogo por géneros, filtros y carrito.">
   <script>
@@ -15,6 +16,8 @@
           || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       } catch (e) {}
       document.documentElement.dataset.theme = theme;
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.content = theme === "dark" ? "#10171B" : "#E4EAE8";
     })();
   </script>
   <link rel="stylesheet" href="css/styles.css">
@@ -34,7 +37,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       </button>
       <div class="search-panel" id="search-panel" role="search">
-        <input type="search" id="search-input" placeholder="Buscar por título o autor"
+        <input type="search" id="search-input" enterkeyhint="search" placeholder="Buscar por título o autor"
                aria-label="Buscar por título o autor" autocomplete="off" tabindex="-1">
         <button class="search-clear" id="search-clear" type="button" aria-label="Borrar búsqueda" tabindex="-1">&times;</button>
       </div>

@@ -125,6 +125,7 @@ function formHTML(mode, email = "") {
   const register = mode === "register";
   return `
     <button class="icon-btn" type="button" data-close aria-label="Cerrar">&times;</button>
+    <div class="auth-body">
     <h2 id="auth-title">Tu cuenta</h2>
     <div class="auth-tabs" role="group" aria-label="Elegir entre iniciar sesión y crear cuenta">
       <button class="auth-tab" type="button" data-mode="login" aria-pressed="${!register}">Iniciar sesión</button>
@@ -148,16 +149,19 @@ function formHTML(mode, email = "") {
       ${register ? `<p class="auth-hint">Mínimo ${MIN_PASSWORD} caracteres.</p>` : ""}
       <p class="auth-error" role="alert" hidden></p>
       <button class="btn" type="submit">${register ? "Crear cuenta" : "Iniciar sesión"}</button>
-    </form>`;
+    </form>
+    </div>`;
 }
 
 function accountHTML(user) {
   return `
     <button class="icon-btn" type="button" data-close aria-label="Cerrar">&times;</button>
+    <div class="auth-body">
     <h2 id="auth-title">Tu cuenta</h2>
     <p class="auth-name">${esc(user.full_name)}</p>
     <p class="auth-email">${esc(user.email)}</p>
-    <button class="btn" type="button" data-logout>Cerrar sesión</button>`;
+    <button class="btn" type="button" data-logout>Cerrar sesión</button>
+    </div>`;
 }
 
 function renderAuth(mode, email = "") {
@@ -168,7 +172,8 @@ function openAuth() {
   closeSearch(false);
   renderAuth(auth.user ? "account" : "login");
   authEl.dialog.showModal();
-  $("input", authEl.panel)?.focus();
+  // En pantallas táctiles no se enfoca el campo solo: el teclado taparía media ventana antes de verla
+  if (window.matchMedia("(hover: hover)").matches) $("input", authEl.panel)?.focus();
 }
 
 function showError(form, message) {

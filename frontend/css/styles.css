@@ -51,6 +51,7 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --maxw: 1120px;
   --pad-r: 24px;   /* espacio a la derecha; crece para dejar sitio al dock */
+  --dlg-max: calc(100vh - 32px);   /* alto máximo de las ventanas (ficha y cuenta) */
 }
 
 .g-novela { --g: var(--gn); --on: var(--gn-on); }
@@ -66,9 +67,12 @@ body {
   background: var(--bg);
   color: var(--ink);
   font: 16px/1.5 var(--ui);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+button, select, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .visually-hidden {
@@ -83,6 +87,9 @@ button { cursor: pointer; }
   padding: 20px var(--pad-r) 20px 24px;
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--display);
   font-size: 1.5rem;
   font-weight: 700;
@@ -243,6 +250,7 @@ h1 {
   min-height: 270px;
   padding: 26px 4px 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: thin;
 }
 .spine {
@@ -509,6 +517,8 @@ h1 {
 dialog {
   width: calc(100% - 32px);
   max-width: 860px;
+  max-height: var(--dlg-max);
+  overscroll-behavior: contain;
   padding: 0;
   background: var(--surface);
   color: var(--ink);
@@ -532,12 +542,21 @@ dialog[open]::backdrop { background: var(--scrim); }
   dialog[open]::backdrop { background: transparent; }
 }
 
-.detail {
-  position: relative;
+.detail { position: relative; }
+/* La zona desplazable es .detail-body; el botón de cerrar queda fuera y siempre a la vista */
+.detail-body {
   display: grid;
   grid-template-columns: 250px 1fr;
   gap: 32px;
   padding: 32px;
+  max-height: var(--dlg-max);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.detail .icon-btn {
+  z-index: 2;
+  right: 14px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
 }
 .detail .cover-title { font-size: 1.7rem; }
 .detail h2 { margin: 0 0 4px; font-family: var(--display); font-size: 2rem; line-height: 1.1; padding-right: 40px; }
@@ -599,8 +618,8 @@ dialog[open]::backdrop { background: var(--scrim); }
 .drawer-head { position: relative; padding: 20px 24px; border-bottom: 1px solid var(--line); }
 .drawer-head h2 { margin: 0; font-family: var(--display); font-size: 1.5rem; }
 .drawer-head .icon-btn { top: 14px; }
-.drawer-body { flex: 1; overflow-y: auto; padding: 8px 24px; }
-.drawer-foot { padding: 20px 24px; border-top: 1px solid var(--line); }
+.drawer-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 24px; }
+.drawer-foot { padding: 20px 24px calc(20px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
 .total-row { display: flex; justify-content: space-between; margin: 0 0 14px; font-size: 1.1rem; }
 .drawer-foot .btn { width: 100%; }
 .note { margin: 10px 0 0; font-size: .88rem; color: var(--ink-soft); }
@@ -625,6 +644,7 @@ dialog[open]::backdrop { background: var(--scrim); }
   position: fixed;
   inset: auto auto max(24px, env(safe-area-inset-bottom)) 50%;
   margin: 0;
+  width: max-content;
   max-width: calc(100% - 32px);
   padding: 10px 16px;
   translate: -50% 0;
@@ -686,7 +706,8 @@ dialog[open]::backdrop { background: var(--scrim); }
   border-radius: 50%;
 }
 .auth-dialog { max-width: 420px; }
-.auth { position: relative; padding: 28px 28px 26px; }
+.auth { position: relative; }
+.auth-body { padding: 28px 28px 26px; max-height: var(--dlg-max); overflow-y: auto; overscroll-behavior: contain; }
 .auth h2 {
   margin: 0 0 16px;
   padding-right: 40px;
@@ -774,6 +795,55 @@ dialog[open]::backdrop { background: var(--scrim); }
   .card.reveal { opacity: 1 !important; translate: none !important; }
 }
 
+/* ==========================================================================
+   Adaptación a pantallas
+   - Desde 1280 px: dock vertical a la derecha.
+   - De 641 a 1279 px (tabletas, ventanas medianas): dock vertical; se deja sitio a la derecha.
+   - Hasta 640 px (teléfonos): dock como barra inferior, ficha como hoja inferior, sin reservar ancho.
+   - Pantallas bajas en horizontal: todo más compacto.
+   - Pantallas táctiles: sin efectos de cursor que se queden pegados.
+   ========================================================================== */
+
+@keyframes dock-in-bottom { from { translate: 0 60px; opacity: 0; } }
+
+@supports (height: 100dvh) {
+  :root { --dlg-max: calc(100dvh - 32px); }
+}
+
+/* Márgenes laterales: respetan las muescas de los teléfonos en horizontal */
+.top, main, .foot { padding-left: max(24px, env(safe-area-inset-left)); }
+
+/* Pantallas táctiles: los efectos de cursor no se quedan activos tras tocar */
+@media (hover: none) {
+  .spine:hover { translate: 0 0; }
+  .shelf.filtering .spine.is-match:hover { translate: 0 -14px; }
+  .cover-btn:hover { translate: 0 0; }
+  .dock-btn:hover { background: transparent; }
+  .icon-btn:hover { rotate: 0deg; }
+  .btn:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+  .tab:hover { border-color: var(--line); }
+  .tab[aria-pressed="true"]:hover { border-color: var(--ink); }
+  .field select:hover,
+  .field input:not([type="range"]):hover { border-color: var(--line); }
+  .stepper button:hover:not(:disabled),
+  .search-clear:hover,
+  .chip button:hover { background: transparent; }
+}
+
+/* Con la ficha, la cuenta o el carrito abiertos, la página de fondo no se desplaza */
+@media (pointer: coarse) {
+  html:has(dialog[open]),
+  html:has(.drawer.open) { overflow: hidden; }
+}
+
+/* Dedos: zonas táctiles de al menos 44 px en cualquier tamaño de pantalla */
+@media (pointer: coarse) {
+  .tab, .btn { min-height: 44px; }
+  .field select,
+  .field input:not([type="range"]) { height: 46px; }
+  .field input[type="range"] { height: 44px; }
+}
+
 /* Anchos medianos: se deja sitio a la derecha para el dock */
 @media (max-width: 1279px) {
   :root { --pad-r: 88px; }
@@ -782,20 +852,184 @@ dialog[open]::backdrop { background: var(--scrim); }
   .filters { grid-template-columns: 1fr 1fr; }
 }
 
+/* Pantallas bajas en horizontal (teléfono girado) */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --pad-r: 84px; }
+  .top { padding-top: 6px; padding-bottom: 0; }
+  .hero { padding-top: 4px; }
+  h1 { max-width: none; font-size: clamp(1.7rem, 4.6vw, 2.2rem); }
+  .lede { margin-bottom: 12px; }
+  .shelf { min-height: 214px; padding-top: 14px; }
+  .catalog { margin-top: 36px; }
+  .dock { padding: 6px; gap: 2px; }
+  .dock-btn { width: 44px; height: 44px; }
+  .detail-body { grid-template-columns: 170px 1fr; gap: 22px; padding: 18px 22px; }
+  .detail .cover { width: auto; }
+  .auth-body { padding: 18px 22px; }
+}
+
 /* Teléfonos */
 @media (max-width: 640px) {
-  :root { --pad-r: 68px; }
-  .top, main, .foot { padding-left: 16px; }
-  .dock { right: max(8px, env(safe-area-inset-right)); padding: 6px; gap: 4px; border-radius: 28px; }
-  .dock-btn { width: 44px; height: 44px; }
-  .search-panel { right: calc(100% + 14px); width: calc(100vw - 112px); height: 44px; }
-  .filters { grid-template-columns: 1fr 1fr; }
-  .filters .field:nth-child(n+3) { grid-column: 1 / -1; }
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 32px 14px; }
-  .card .btn { padding: 0 6px; font-size: .92rem; }
-  .cover-title { font-size: 1.05rem; }
+  :root {
+    --pad-r: 16px;
+    --dock-h: 64px;
+    --dlg-max: 92vh;
+  }
+  @supports (height: 100dvh) {
+    :root { --dlg-max: 92dvh; }
+  }
+
+  /* Todo el ancho es del contenido; abajo queda sitio para la barra */
+  body { padding-bottom: calc(var(--dock-h) + 28px + env(safe-area-inset-bottom)); }
+  .top, main, .foot {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .top { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 0; }
+  .brand { font-size: 1.35rem; }
+  .hero { padding-top: 8px; }
+  h1 { max-width: none; font-size: clamp(1.8rem, 8.2vw, 2.4rem); }
+  .lede { margin-bottom: 20px; font-size: .97rem; }
+
+  /* Dock: barra inferior con la lupa, el tema, la cuenta y el carrito */
+  .dock {
+    top: auto;
+    right: 0;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 0;
+    width: min(340px, calc(100% - 24px));
+    margin-inline: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0;
+    padding: 6px 8px;
+    translate: none;
+    border-radius: 34px;
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation-name: dock-in-bottom;
+  }
+  .dock-item { position: static; }
+  .dock-btn { width: 52px; height: 52px; }
+  .dock-btn svg { width: 26px; height: 26px; }
+  .cart-count { top: 3px; right: 1px; }
+
+  /* Búsqueda: se abre arriba, a todo lo ancho, para que el teclado no la tape */
+  .search-panel {
+    position: fixed;
+    top: max(10px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    left: max(12px, env(safe-area-inset-left));
+    width: auto;
+    height: 52px;
+    translate: 0 -16px;
+    scale: 1 1;
+    transform-origin: center top;
+    transition: translate .3s var(--ease), opacity .2s, visibility 0s .3s;
+  }
+  .search-panel.open {
+    translate: 0 0;
+    transition: translate .3s var(--ease), opacity .2s, visibility 0s;
+  }
+
+  /* Estante: ocupa de borde a borde y se desliza con el dedo */
+  .shelf {
+    min-height: 250px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
   .spine { flex: none; }
-  .detail { grid-template-columns: 1fr; padding: 20px; gap: 20px; }
-  .detail .cover { width: 150px; }
+  .shelf-board { margin-inline: -16px; border-radius: 0; }
+
+  /* Pestañas, filtros y resultados con zonas táctiles de 44 px o más */
+  .tabs { margin-top: 16px; }
+  .tab { min-height: 44px; }
+  .catalog { margin-top: 40px; scroll-margin-top: 78px; }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .filters .field:nth-child(n+3) { grid-column: 1 / -1; }
+  .field select,
+  .field input:not([type="range"]) { height: 46px; }
+  .field select { text-overflow: ellipsis; }
+  .field input[type="range"] { height: 44px; }
+  .link-btn { min-height: 44px; padding: 0 4px; }
+
+  /* Tarjetas: dos columnas que nunca desbordan */
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
+  .cover { padding: 12px 10px 12px 16px; }
+  .cover-title { font-size: 1.02rem; }
+  .card-author { font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .card-meta { font-size: .85rem; overflow-wrap: anywhere; }
+  .price { font-size: 1.05rem; }
+  .card .btn { min-height: 44px; padding: 4px 6px; font-size: .92rem; line-height: 1.15; }
+
+  /* Ficha del libro: hoja que sube desde abajo, con su propio desplazamiento */
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 18px 18px 0 0;
+    transform: translateY(40px);
+  }
+  dialog[open] { transform: none; }
+  @starting-style {
+    dialog[open] { opacity: 0; transform: translateY(40px); }
+  }
+  .detail-body {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+  }
+  .detail .cover { width: 140px; }
+  .detail .cover-title { font-size: 1.2rem; }
+  .detail h2 { font-size: 1.65rem; }
+  .detail-author { margin-bottom: 12px; }
+  .detail-desc { margin-bottom: 16px; }
+  .facts { margin-bottom: 20px; }
+  .buy-row { gap: 12px; }
+  .buy-row .btn { flex: 1 1 100%; min-height: 48px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .detail .icon-btn { top: 10px; right: 10px; }
+  .stepper button { width: 44px; height: 44px; }
+  .stepper output { min-width: 36px; }
+
+  /* Carrito: pantalla completa, respetando las zonas seguras */
   .drawer { width: 100%; }
+  .drawer-head { padding: max(16px, env(safe-area-inset-top)) 20px 14px; }
+  .drawer-head .icon-btn { top: max(10px, env(safe-area-inset-top)); right: 10px; }
+  .drawer-body { padding: 4px 20px; }
+  .drawer-foot { padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); }
+  .drawer-foot .btn { min-height: 48px; }
+  .cart-item { gap: 4px 12px; }
+  .cart-item-controls .link-btn { min-height: 44px; padding: 0 8px; }
+
+  /* Cuenta: ventana arriba, para que el teclado no la tape */
+  .auth-dialog {
+    width: calc(100% - 24px);
+    margin: max(12px, env(safe-area-inset-top)) auto auto;
+    border-radius: 14px;
+    transform: translateY(-24px);
+  }
+  .auth-dialog[open] { transform: none; }
+  @starting-style {
+    .auth-dialog[open] { opacity: 0; transform: translateY(-24px); }
+  }
+  .auth-body { padding: 24px 20px 22px; }
+  .auth-tab { min-height: 44px; }
+  .auth .btn { min-height: 48px; }
+
+  /* El aviso queda por encima de la barra inferior */
+  .toast { inset: auto auto calc(var(--dock-h) + 28px + env(safe-area-inset-bottom)) 50%; }
+}
+
+/* Teléfonos muy estrechos (320 px) */
+@media (max-width: 359px) {
+  :root { --dock-h: 58px; }
+  .dock { padding: 5px 6px; }
+  .dock-btn { width: 46px; height: 46px; }
+  .grid { gap: 24px 10px; }
+  .cover { padding: 10px 8px 10px 14px; }
+  .cover-title { font-size: .95rem; }
+  .card .btn { font-size: .85rem; }
 }

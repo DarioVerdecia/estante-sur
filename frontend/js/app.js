@@ -48,11 +48,12 @@ const el = {
   searchPanel: $("#search-panel"),
   searchInput: $("#search-input"),
   searchClear: $("#search-clear"),
+  dock: $("#dock"),
 };
 
 // En pantallas táctiles no hay cursor: el texto de ayuda cambia
 if (window.matchMedia("(hover: none)").matches) {
-  el.caption.textContent = "Toca un lomo para ver la ficha del libro.";
+  el.caption.textContent = "Desliza el estante hacia los lados y toca un lomo para ver su ficha.";
 }
 const CAPTION_DEFAULT = el.caption.textContent;
 const EMPTY_DEFAULT = el.empty.innerHTML;
@@ -125,6 +126,8 @@ function syncThemeButton() {
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = theme === "dark" ? "#10171B" : "#E4EAE8";
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {
@@ -250,9 +253,11 @@ function cartFeedback(source, slug, qty) {
     bumpBadge();
 
     const pill = fxNode(`<div class="plus-one">+${qty}</div>`);
-    pill.style.left = `${cart.left - 10}px`;
-    pill.style.top = `${ty}px`;
-    const base = "translate(-100%, -50%)";
+    // Con el dock horizontal (teléfonos) el "+1" sube desde encima del carrito; con el vertical sale a su izquierda
+    const dockIsRow = getComputedStyle(el.dock).flexDirection === "row";
+    pill.style.left = dockIsRow ? `${tx}px` : `${cart.left - 10}px`;
+    pill.style.top = dockIsRow ? `${cart.top - 6}px` : `${ty}px`;
+    const base = dockIsRow ? "translate(-50%, -100%)" : "translate(-100%, -50%)";
     const animation = pill.firstElementChild.animate(
       [
         { transform: `${base} translateY(8px) scale(.5)`, opacity: 0 },
@@ -598,6 +603,7 @@ async function openBook(id) {
 
     el.detail.innerHTML = `
       <button class="icon-btn" type="button" data-close aria-label="Cerrar">&times;</button>
+      <div class="detail-body">
       <div class="g-${esc(book.genre_slug)}">${coverHTML(book)}</div>
       <div>
         <h2 id="dlg-title">${esc(book.title)}</h2>
@@ -621,6 +627,7 @@ async function openBook(id) {
             ${available ? "Añadir al carrito" : "Agotado"}
           </button>
         </div>
+      </div>
       </div>`;
 
     const output = $("#dlg-qty", el.detail);
@@ -720,6 +727,14 @@ function bindEvents() {
   el.themeBtn.addEventListener("click", toggleTheme);
   el.searchOpen.addEventListener("click", () => (searchIsOpen() ? closeSearch() : openSearch()));
   el.searchInput.addEventListener("input", () => setSearch(el.searchInput.value));
+  // Enter (botón "Buscar" del teclado del teléfono): cierra el teclado y lleva a los resultados
+  el.searchInput.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    el.searchInput.blur();
+    scrollToCatalog();
+    if (window.matchMedia("(max-width: 640px)").matches) closeSearch(false);
+  });
   el.searchClear.addEventListener("click", () => { clearSearch(); closeSearch(); });
   document.addEventListener("pointerdown", (event) => {
     if (searchIsOpen() && !event.target.closest(".dock-item")) closeSearch(false);
