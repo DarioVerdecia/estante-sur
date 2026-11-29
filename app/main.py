@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.auth import router as auth_router
 from app.db import get_connection, init_db, normalize
+from app.admin import router as admin_router
 from app.orders import router as orders_router
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -35,13 +36,14 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["null"],
     allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
 
 
 app.include_router(auth_router)
 app.include_router(orders_router)
+app.include_router(admin_router)
 
 
 @app.get("/api/genres")
