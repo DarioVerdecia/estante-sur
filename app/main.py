@@ -10,6 +10,7 @@ from app.auth import router as auth_router
 from app.db import get_connection, init_db, normalize
 from app.admin import router as admin_router
 from app.orders import router as orders_router
+from app.pages import router as pages_router
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -44,6 +45,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(orders_router)
 app.include_router(admin_router)
+app.include_router(pages_router)
 
 
 @app.get("/api/genres")
