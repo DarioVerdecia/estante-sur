@@ -499,6 +499,10 @@ h1 {
 .btn:disabled { background: transparent; color: var(--ink-soft); border-color: var(--line); cursor: not-allowed; }
 .btn.done, .btn.done:hover:not(:disabled) { background: var(--ok); border-color: var(--ok); color: #fff; }
 
+/* Enlaces con aspecto de botón (por ejemplo, el acceso al panel de administración) */
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.admin-link { margin-top: 4px; }
+
 .empty { margin-top: 40px; max-width: 46ch; animation: fade-up .5s var(--ease); }
 .empty p { margin: 0 0 4px; color: var(--ink-soft); }
 .empty .empty-title { font-family: var(--display); font-size: 1.4rem; color: var(--ink); }
@@ -791,6 +795,7 @@ dialog[open]::backdrop { background: var(--scrim); }
 .field[hidden] { display: none; }
 .field textarea {
   display: block;
+  font: inherit;
   width: 100%;
   min-height: 68px;
   padding: 8px 10px;

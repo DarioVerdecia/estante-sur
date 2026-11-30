@@ -157,6 +157,7 @@ function accountHTML(user) {
     <h2 id="auth-title">Tu cuenta</h2>
     <p class="auth-name">${esc(user.full_name)}</p>
     <p class="auth-email">${esc(user.email)}</p>
+    ${user.role === "admin" ? `<a class="btn admin-link" href="admin.html">Panel de administración</a>` : ""}
     <section class="my-orders" aria-labelledby="orders-title">
       <h3 id="orders-title">Mis pedidos</h3>
       <div class="orders-list" id="my-orders"></div>

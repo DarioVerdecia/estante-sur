@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#E4EAE8">
+  <meta name="robots" content="noindex">
+  <title>Administración · Estante Sur</title>
+  <script>
+    /* Se aplica el tema antes de pintar para que no haya destello al cargar. */
+    (function () {
+      var theme = "light";
+      try {
+        theme = localStorage.getItem("estante-sur-tema")
+          || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.content = theme === "dark" ? "#10171B" : "#E4EAE8";
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css?v=20261129">
+  <link rel="stylesheet" href="css/admin.css?v=20261129">
+  <script src="js/admin.js?v=20261129" defer></script>
+</head>
+<body class="admin-page">
+  <header class="admin-top">
+    <a class="brand" href="/">Estante Sur</a>
+    <span class="admin-tag">Administración</span>
+    <div class="admin-tools">
+      <a class="link-btn" href="/">Ir a la tienda</a>
+      <button class="link-btn" id="logout" type="button" hidden>Cerrar sesión</button>
+      <button class="dock-btn" id="theme-toggle" type="button" aria-label="Cambiar a modo oscuro" title="Modo oscuro">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="admin-lock" id="admin-lock">
+      <h1 id="lock-title">Administración</h1>
+      <p id="lock-text">Comprobando tu sesión…</p>
+      <a class="btn" href="/">Ir a la tienda</a>
+    </section>
+
+    <div id="admin-app" hidden>
+      <h1>Panel de administración</h1>
+      <div class="stats" id="stats" aria-label="Resumen"></div>
+
+      <nav class="tabs admin-tabs" id="admin-tabs" aria-label="Secciones del panel">
+        <button class="tab" type="button" data-tab="pedidos" aria-pressed="true">Pedidos</button>
+        <button class="tab" type="button" data-tab="libros" aria-pressed="false">Libros</button>
+      </nav>
+
+      <section id="panel-pedidos" aria-label="Pedidos">
+        <div class="toolbar">
+          <label class="field">
+            <span>Estado</span>
+            <select id="order-filter">
+              <option value="">Todos</option>
+              <option value="pending">Pendientes</option>
+              <option value="paid">Pagados</option>
+              <option value="shipped">Enviados</option>
+              <option value="delivered">Entregados</option>
+              <option value="cancelled">Cancelados</option>
+            </select>
+          </label>
+          <p class="admin-count" id="order-count" aria-live="polite"></p>
+        </div>
+        <div class="a-list" id="orders"></div>
+      </section>
+
+      <section id="panel-libros" aria-label="Libros" hidden>
+        <div class="toolbar">
+          <label class="field">
+            <span>Buscar</span>
+            <input type="search" id="book-query" placeholder="Título o autor" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Mostrar</span>
+            <select id="book-show">
+              <option value="all">Todos</option>
+              <option value="active">A la venta</option>
+              <option value="inactive">Desactivados</option>
+              <option value="low">Poco stock (3 o menos)</option>
+            </select>
+          </label>
+          <button class="btn" id="book-new" type="button">Nuevo libro</button>
+        </div>
+        <p class="admin-count" id="book-count" aria-live="polite"></p>
+        <div class="a-list" id="books"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="book-form-dialog" class="checkout-dialog admin-dialog" aria-labelledby="book-form-title">
+    <div class="checkout" id="book-form-panel"></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="checkout-dialog confirm-dialog" aria-labelledby="confirm-title">
+    <div class="checkout">
+      <div class="checkout-body">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="confirm-actions">
+          <button class="btn secondary" id="confirm-no" type="button">Volver</button>
+          <button class="btn confirm-yes" id="confirm-yes" type="button">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
