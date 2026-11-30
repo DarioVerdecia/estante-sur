@@ -30,6 +30,10 @@ Doble clic en run.bat, o:
     uvicorn app.main:app --reload
 Luego abrir http://127.0.0.1:8000
 
+Para entrar al panel administrativo: registrar una cuenta en la tienda y ejecutar
+    python crear_admin.py correo@ejemplo.com
+(desde la carpeta del proyecto, con el entorno virtual activo). Después, en la cuenta aparece "Panel de administración".
+
 ## Estado actual
 
 - [x] Esquema de base de datos y datos de prueba (schema.sql, seed.py)
@@ -38,7 +42,7 @@ Luego abrir http://127.0.0.1:8000
 - [x] Adaptación a teléfonos y pantallas alargadas (barra inferior, ficha como hoja)
 - [x] Registro e inicio de sesión (probado en un navegador simulado; falta el Brave de Darío)
 - [x] Pedidos reales con descuento de inventario (falta probarlo en el Brave de Darío)
-- [ ] Panel administrativo (crear, leer, actualizar y eliminar libros y pedidos)
+- [x] Panel administrativo (libros, pedidos y resumen; falta probarlo en el Brave de Darío)
 - [ ] Ficha de libro como página propia (hoy es una ventana emergente)
 - [ ] Pruebas, README final, repositorio en GitHub
 
@@ -134,3 +138,11 @@ Luego abrir http://127.0.0.1:8000
 - Cambios: frontend/js/pedidos.js (nuevo) con el botón Hacer pedido, la ventana de pedido con validación, la confirmación y "Mis pedidos" dentro de la cuenta. index.html: ventana de pedido, script nuevo y versión de caché 20261128. app.js: evento carrito:cambio y refreshCatalog (recarga el stock tras un pedido). auth.js: eventos sesion:cambio y cuenta:mostrada, sección Mis pedidos; sale el texto "estarán disponibles pronto". styles.css: estilos de pedidos.
 - Probado: flujo completo en un navegador simulado (jsdom) con la página real y el servidor real: 20 comprobaciones correctas, incluido el caso de stock agotado mientras se prepara el pedido. Sin errores de JavaScript. Sintaxis de los tres scripts comprobada con Node.
 - Pendiente: probarlo en el Brave de Darío y en el teléfono. Después, el panel administrativo.
+
+### 2026-11-28 | Claude (chat de Claude Desktop) | Panel administrativo
+- Pedido de Darío: seguir con el panel administrativo, realista para un proyecto de portafolio.
+- Backend: app/admin.py con GET /api/admin/stats, GET y PATCH /api/admin/orders y CRUD de /api/admin/books (PUT, PATCH para activar y ajustar existencias, DELETE). Todas exigen rol admin leído de la base en cada petición. crear_admin.py (promover, crear o quitar un administrador; no deja quitar al único). main.py registra el router y permite PUT, PATCH y DELETE en CORS.
+- Reglas de negocio: los estados de un pedido siguen un camino según el pago (transferencia: pendiente, pagado, enviado, entregado; efectivo: pendiente, enviado, entregado). Cancelar devuelve el stock en una transacción y solo una vez. Un libro ya vendido se desactiva en vez de borrarse. Las existencias se ajustan con una suma atómica que no baja de 0. Cobrado = entregado más transferencias pagadas.
+- Frontend: admin.html, css/admin.css y js/admin.js (resumen, pedidos con acciones y confirmación, libros con búsqueda, filtros, ajuste rápido de existencias, formulario de crear y editar). auth.js muestra el enlace al panel solo a administradores. Versión de caché 20261129.
+- Probado: 14 comprobaciones de crear_admin.py, 72 de la API de administración, 66 del panel y del acceso desde la tienda en un navegador simulado; regresión de pedidos correcta. Revisión visual con capturas de un Brave sin ventana (escritorio, móvil en iframe de 390 px, modo oscuro).
+- Pendiente: probar en el Brave de Darío y en el teléfono. Después: ficha de libro como página propia; pruebas dentro del repositorio, README y GitHub.

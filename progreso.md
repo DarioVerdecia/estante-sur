@@ -15,7 +15,8 @@ Precios en CUP (pesos cubanos). Ruta en la laptop de Darío: C:\Users\Dario\Desk
 
 - Doble clic en run.bat, o: venv\Scripts\activate, luego uvicorn app.main:app --reload
 - Abrir http://127.0.0.1:8000 (si se abre frontend/index.html como archivo, también funciona: usa CORS).
-- Reiniciar datos de prueba: python seed.py (borra y recrea libreria.db).
+- Reiniciar datos de prueba: python seed.py (borra y recrea libreria.db, también las cuentas).
+- Crear un administrador: python crear_admin.py correo@ejemplo.com (ver "Panel administrativo").
 - Control de versiones: git local en la rama main (sin remoto). Hacer un commit después de cada cambio
   (git add -A y git commit -m "mensaje"). Para ver el historial: git log --oneline. Para volver a un estado
   anterior de los archivos: git checkout <commit> -- . (o git revert <commit> para deshacer solo un cambio).
@@ -77,6 +78,8 @@ Pedido de Darío: que el sitio funcione bien en teléfonos, sobre todo en pantal
   "estante-sur-sesion", envía Authorization: Bearer). Se carga después de app.js y usa sus globals.
 - frontend/js/pedidos.js: botón Hacer pedido, ventana de pedido, confirmación y Mis pedidos (dentro de la cuenta).
 - app/orders.py: POST /api/orders (crear pedido) y GET /api/orders (mis pedidos), con sesión. Los precios y el stock los decide solo el servidor, en una transacción.
+- app/admin.py: rutas /api/admin/... (resumen, pedidos y libros) que exigen rol admin en cada petición. crear_admin.py: único modo de crear un administrador.
+- frontend/admin.html, css/admin.css, js/admin.js: el panel de administración (página aparte que reutiliza styles.css y el token de la tienda).
 - app/auth.py: rutas /api/auth/register, /login, /me, /logout; hash scrypt; sesiones con token aleatorio
   (en la base solo se guarda su SHA-256); límite de 5 intentos fallidos por 10 min. current_user() sirve
   para proteger rutas (pedidos, panel admin). La tabla sessions se crea desde app/db.py (SESSIONS_SQL).
@@ -112,7 +115,21 @@ Cómo se probó:
 
 Pendiente:
 - Probar el flujo en el Brave de Darío y en el teléfono (carrito, pedido, Mis pedidos).
-- Panel administrativo: cambiar el estado de los pedidos (pending, paid, shipped, delivered, cancelled), crear el primer administrador y CRUD de libros.
+- Panel administrativo: hecho el mismo día (ver "Panel administrativo").
+
+## Panel administrativo (2026-11-28): HECHO, falta probarlo en tu Brave
+
+Pedido de Darío: seguir con el panel después de los pedidos, realista para un proyecto de portafolio.
+
+- Crear el primer administrador: no hay ninguna ruta pública para serlo. Registrar la cuenta en la tienda y, en PowerShell, dentro de la carpeta del proyecto y con el entorno virtual activo: `python crear_admin.py correo@ejemplo.com`. Promueve esa cuenta; si el correo no existe, pide nombre y contraseña (la contraseña no se ve ni queda en ningún archivo). `--quitar` devuelve la cuenta a cliente y no deja quitar al único administrador. Después de `python seed.py` (que recrea la base y borra las cuentas) hay que repetirlo.
+- Entrar: iniciar sesión en la tienda. En la cuenta de un administrador aparece "Panel de administración" (frontend/admin.html). Sin sesión o con una cuenta de cliente la página dice que no hay acceso, y el servidor responde 401 o 403 igualmente: el rol se lee de la base de datos en cada petición.
+- Resumen: pendientes, en curso, cobrado y poco stock (3 ejemplares o menos). Las tarjetas de pendientes, en curso y poco stock abren su lista. "Cobrado" suma lo entregado más las transferencias ya pagadas.
+- Pedidos: filtro por estado; cliente, celular, correo, entrega, pago, nota y libros. Los botones dependen del pago. Transferencia: pendiente, pagado, enviado, entregado. Efectivo: pendiente, enviado, entregado (se cobra al entregar). Con entrega en la tienda, "enviado" se muestra como "listo para recoger" y "entregado" como "recogido". Cancelar pide confirmación y devuelve los ejemplares al stock en la misma transacción, una sola vez. No se cancela un pedido entregado ni uno de transferencia ya enviado.
+- Libros: buscar por título o autor; mostrar todos, a la venta, desactivados o con poco stock; botones + y − de existencias (la suma se hace en la propia sentencia SQL y no puede dejar el stock por debajo de 0); crear y editar (el autor y la editorial nuevos se crean solos, sin distinguir mayúsculas); activar y desactivar; eliminar. Un libro que ya se vendió no se borra, se desactiva, para que los pedidos antiguos sigan mostrándolo; uno que nunca se pidió se borra del todo.
+- Archivos: app/admin.py (rutas /api/admin/stats, /orders, /books), crear_admin.py, frontend/admin.html, frontend/css/admin.css, frontend/js/admin.js. Cambios menores en auth.js (enlace al panel), styles.css (a.btn y fuente de los textarea), main.py (router y CORS con PUT, PATCH y DELETE). Versión de caché ?v=20261129.
+- Cómo se probó: crear_admin.py 14 comprobaciones; API de administración 72 comprobaciones contra copias del proyecto; panel y acceso desde la tienda 66 comprobaciones en un navegador simulado (jsdom) con las páginas reales; regresión de pedidos (API y tienda) correcta. Además, capturas con un Brave sin ventana y con perfil temporal, en escritorio, móvil (iframe de 390 px) y modo oscuro, y se corrigieron el color del enlace de cabecera, la alineación de columnas, los botones que saltaban de línea y la fuente de los textarea.
+- Detalle de datos: el servidor guarda el celular sin espacios (55551234); el panel lo muestra como 5 555 1234.
+- Pendiente: probar el panel en el Brave de Darío y en el teléfono; ficha de libro como página propia; pruebas dentro del repositorio (las actuales viven en una carpeta temporal), README y GitHub.
 
 ## Estado actual
 
@@ -122,7 +139,7 @@ Pendiente:
 - [ ] Revisión visual final del rediseño en el Brave de Darío y ajustes que pida
 - [x] Registro e inicio de sesión: escrito (backend app/auth.py, frontend js/auth.js); probado en un navegador simulado, falta el Brave de Darío
 - [x] Pedidos reales con descuento de inventario (ver "Pedidos (2026-11-28)"; falta el Brave de Darío)
-- [ ] Panel administrativo
+- [x] Panel administrativo (ver "Panel administrativo (2026-11-28)"; falta el Brave de Darío)
 - [ ] Ficha de libro como página propia
 - [ ] Pruebas finales, README y GitHub
 
@@ -150,3 +167,4 @@ Pendiente:
   acceso desde otros equipos. Se creó el repositorio git (la carpeta no lo era) con commit base 3ce649e. Probado en Chrome
   sin interfaz en 7 tamaños; falta el teléfono real. Detalle en PROJECTS-LIBRERIA.md.
 - 2026-11-28 | Claude (chat) | Pedidos: backend (ruta /api/orders, stock en transacción, migración de columnas) y frontend (ventana de pedido, confirmación y Mis pedidos). Detalle en la sección Pedidos y en PROJECTS-LIBRERIA.md.
+- 2026-11-28 | Claude (chat) | Panel administrativo: rutas /api/admin, crear_admin.py y la página admin.html. Detalle en la sección Panel administrativo y en PROJECTS-LIBRERIA.md.
