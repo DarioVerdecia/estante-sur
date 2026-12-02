@@ -131,16 +131,15 @@ Pedido de Darío: seguir con el panel después de los pedidos, realista para un 
 - Detalle de datos: el servidor guarda el celular sin espacios (55551234); el panel lo muestra como 5 555 1234.
 - Pendiente: probar el panel en el Brave de Darío y en el teléfono; ficha de libro como página propia; pruebas dentro del repositorio (las actuales viven en una carpeta temporal), README y GitHub.
 
-## Publicación para pruebas (2026-12-02): PREPARADA, falta crear la Space y subirla
+## Publicación para pruebas (2026-12-02): PREPARADA, falta subirla a Render
 
-Pedido de Darío: subir el sitio a un hosting gratuito solo para probarlo (Brave y teléfono real); cuando todo funcione, subir el código a GitHub como demostración. GitHub Pages no sirve: solo aloja archivos estáticos y este proyecto necesita el servidor FastAPI con SQLite.
+Pedido de Darío: probar el sitio publicado (Brave y teléfono real) antes de darlo por terminado y subir el código a GitHub como demostración. GitHub Pages no sirve (solo archivos estáticos; aquí hay un servidor FastAPI con SQLite). Hugging Face Spaces se descartó: crear Spaces con Docker exige un plan de pago. Dev Tunnels ya no le funciona bien a Darío.
 
-- Hosting elegido: Hugging Face Spaces con Docker (gratis, sin tarjeta). Se duerme tras unas 48 horas sin visitas y despierta al visitarla. El disco no es persistente: cada reinicio recrea la base con los datos de ejemplo y se pierden pedidos y cuentas de prueba (es lo esperado).
-- Archivos nuevos en main: Dockerfile (Python 3.12, usuario 1000, puerto 7860), .dockerignore, arranque_servidor.py (crea la base con seed.py si falta, crea un administrador de demostración si existe el secreto ADMIN_PASSWORD, y arranca uvicorn). run.bat y el uso local no cambian.
-- Rama hf-space: es main más un README.md con la cabecera que exige Hugging Face (sdk: docker, app_port: 7860). Así el README de main queda libre para GitHub. Para actualizar la Space: commit en main, luego en hf-space git merge main, y subir hf-space a la rama main del remoto de la Space.
-- Secretos de la Space (Settings, Variables and secrets): ADMIN_PASSWORD (secreto, mínimo 8 caracteres) y opcionalmente ADMIN_EMAIL (por defecto admin@estantesur.test). La contraseña no está en ningún archivo.
-- Probar siempre desde la dirección directa https://usuario-nombre.hf.space y no desde la página de huggingface.co, que la muestra en un iframe y puede bloquear el localStorage de la sesión.
-- Cómo se probó: copia del proyecto en una carpeta temporal, sin base: arranque_servidor.py creó la base con 18 libros y el administrador, /api/books respondió, index.html dio 200, el inicio de sesión del admin devolvió token, /api/admin/stats respondió con el token y dio 401 sin él. No se probó la imagen Docker (no hay Docker en esta laptop); se verá en el primer build de la Space.
+- Hosting elegido: Render, plan gratuito (servicio web de Python, sin Docker). Se apaga tras 15 minutos sin tráfico y tarda cerca de un minuto en despertar. El disco es efímero: cada reinicio o redespliegue recrea la base con los datos de ejemplo y se pierden pedidos y cuentas de prueba (es lo esperado, solo es para probar).
+- arranque_servidor.py (en main): crea la base con seed.py si falta, crea un administrador de demostración si existe el secreto ADMIN_PASSWORD (correo en ADMIN_EMAIL, por defecto admin@estantesur.test) y arranca uvicorn en 0.0.0.0 y el puerto PORT que da Render. run.bat y el uso local no cambian.
+- Render despliega desde un repositorio de Git: hay que subir main a GitHub (puede ser un repositorio privado mientras se prueba; se hace público cuando esté terminado).
+- Ajustes del servicio web en Render: Language Python, Build Command "pip install -r requirements.txt", Start Command "python arranque_servidor.py", Instance Type Free, variable de entorno ADMIN_PASSWORD (mínimo 8 caracteres). Probar con la dirección https://nombre.onrender.com.
+- Cómo se probó el arranque: copia del proyecto en una carpeta temporal, sin base: creó la base con 18 libros y el administrador, /api/books respondió, index.html dio 200, el inicio de sesión del admin devolvió token, /api/admin/stats respondió con el token y dio 401 sin él. No se ha probado todavía en Render.
 ## Estado actual
 
 - [x] Backend completo para el catálogo (API de libros, géneros, autores, editoriales; filtros; orden)
@@ -178,4 +177,4 @@ Pedido de Darío: subir el sitio a un hosting gratuito solo para probarlo (Brave
   sin interfaz en 7 tamaños; falta el teléfono real. Detalle en PROJECTS-LIBRERIA.md.
 - 2026-11-28 | Claude (chat) | Pedidos: backend (ruta /api/orders, stock en transacción, migración de columnas) y frontend (ventana de pedido, confirmación y Mis pedidos). Detalle en la sección Pedidos y en PROJECTS-LIBRERIA.md.
 - 2026-11-28 | Claude (chat) | Panel administrativo: rutas /api/admin, crear_admin.py y la página admin.html. Detalle en la sección Panel administrativo y en PROJECTS-LIBRERIA.md.
-- 2026-12-02 | Claude (chat) | Publicación para pruebas: Dockerfile, .dockerignore, arranque_servidor.py y rama hf-space con el README de Hugging Face. Detalle en la sección Publicación para pruebas.
+- 2026-12-02 | Claude (chat) | Publicación para pruebas: arranque_servidor.py para Render (se descartó Hugging Face; se borraron el Dockerfile y la rama hf-space). Detalle en la sección Publicación para pruebas.

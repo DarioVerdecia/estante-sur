@@ -1,4 +1,4 @@
-"""Arranque para publicar Estante Sur en un hosting (Hugging Face Spaces, Docker).
+"""Arranque para publicar Estante Sur en un hosting (Render, plan gratuito).
 
 En un hosting gratuito el disco se borra cada vez que el servicio se reinicia, así que
 aquí se prepara todo desde cero en cada arranque:
@@ -7,7 +7,7 @@ aquí se prepara todo desde cero en cada arranque:
   2. Si se definió ADMIN_PASSWORD (como secreto del hosting), crea o actualiza una cuenta
      de administrador de demostración. El correo sale de ADMIN_EMAIL (por defecto
      admin@estantesur.test). La contraseña NO está escrita en ningún archivo del proyecto.
-  3. Levanta el servidor en 0.0.0.0 y el puerto PORT (7860 por defecto, el de Hugging Face).
+  3. Levanta el servidor en 0.0.0.0 y el puerto PORT (el que asigna el hosting; 7860 por defecto).
 
 En tu equipo se sigue usando run.bat; este archivo no cambia nada de eso.
 """
