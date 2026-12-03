@@ -131,16 +131,17 @@ Pedido de Darío: seguir con el panel después de los pedidos, realista para un 
 - Detalle de datos: el servidor guarda el celular sin espacios (55551234); el panel lo muestra como 5 555 1234.
 - Pendiente: probar el panel en el Brave de Darío y en el teléfono; ficha de libro como página propia; pruebas dentro del repositorio (las actuales viven en una carpeta temporal), README y GitHub.
 
-## Publicación para pruebas (2026-12-02): código listo para PythonAnywhere, falta crear la app allí
+## Publicación para pruebas (2026-12-03): PUBLICADA Y FUNCIONANDO en PythonAnywhere
 
-Pedido de Darío: probar el sitio publicado (Brave y teléfono real) antes de darlo por terminado. Se descartó GitHub Pages (solo estático), Hugging Face Spaces (Docker exige plan de pago) y Render (sus términos excluyen Cuba; al desplegar dio "This action is not allowed" y no dejó conectar GitHub). Dev Tunnels ya no le funciona bien. No se intenta saltar restricciones con VPN.
+Pedido de Darío: probar el sitio publicado (Brave y teléfono real) antes de darlo por terminado y subir el código a GitHub como demostración. Descartados: GitHub Pages (solo estático), Hugging Face Spaces (crear Spaces con Docker exige plan de pago), Render (sus términos excluyen Cuba; al desplegar dio "This action is not allowed" y no dejó conectar GitHub) y Dev Tunnels (ya no le funciona bien). No se intenta saltar restricciones con VPN.
 
 - Repositorio: https://github.com/DarioVerdecia/estante-sur (público, rama main).
-- Hosting elegido: PythonAnywhere, plan gratuito. Solo ejecuta aplicaciones WSGI y esto es FastAPI (ASGI), así que wsgi_pythonanywhere.py envuelve la app con a2wsgi (añadido a requirements.txt) y llama a init_db(), porque a2wsgi no ejecuta el lifespan de FastAPI. En local sigue usándose run.bat con uvicorn.
-- Límites del plan gratuito: una sola app web (compite con la de la cafetería), 512 MiB de disco, 100 segundos de CPU al día, caducidad de 1 mes que se renueva a mano. El disco es persistente: libreria.db se conserva entre sesiones.
-- Pasos en PythonAnywhere: consola Bash con git clone del repositorio, mkvirtualenv estante-sur (Python 3.12 o la más reciente disponible), pip install -r requirements.txt, python seed.py y python crear_admin.py. En la pestaña Web: Manual configuration, virtualenv /home/USUARIO/.virtualenvs/estante-sur y el archivo WSGI con sys.path hacia /home/USUARIO/estante-sur y from wsgi_pythonanywhere import application. Luego Reload.
-- arranque_servidor.py (seed y administrador por variable de entorno ADMIN_PASSWORD) quedó de la preparación para Render; no se usa en PythonAnywhere.
-- Cómo se probó: copia temporal con la entrada WSGI real sobre un servidor wsgiref: /api/books devolvió 18 libros, index.html dio 200, el registro y el inicio de sesión funcionaron. No se ha probado todavía en PythonAnywhere.
+- Sitio: https://darioverdecia1.pythonanywhere.com, en una segunda cuenta de PythonAnywhere (darioverdecia1), porque el plan gratuito solo permite una app web y la primera cuenta (darioverdecia) la usa la cafetería. No tocar esa app.
+- Modo de despliegue: ASGI experimental de PythonAnywhere con uvicorn, creado desde la consola con pa website create --domain darioverdecia1.pythonanywhere.com --command '/home/darioverdecia1/.virtualenvs/estante-sur/bin/uvicorn --app-dir /home/darioverdecia1/estante-sur app.main:app --uds \'. FastAPI sirve el frontend él mismo. El código está clonado en ~/estante-sur y el entorno virtual se llama estante-sur (Python 3.12).
+- Probado y descartado: el adaptador a2wsgi bajo WSGI en el plan gratuito. Las peticiones se quedaban colgadas sin errores, uWSGI mataba el proceso (HARAKIRI) y el navegador mostraba 504. Se borró wsgi_pythonanywhere.py y a2wsgi de requirements.txt.
+- La base libreria.db vive en el disco persistente de esa cuenta; se creó con seed.py y crear_admin.py. Los datos de prueba se conservan entre sesiones.
+- Límites del plan gratuito: 512 MiB de disco, 100 segundos de CPU al día y caducidad de 1 mes que se renueva a mano (botón Run until 1 month from today en la pestaña Web, si la app aparece ahí).
+- arranque_servidor.py quedó de la preparación para Render; no se usa en PythonAnywhere.
 ## Estado actual
 
 - [x] Backend completo para el catálogo (API de libros, géneros, autores, editoriales; filtros; orden)
@@ -178,4 +179,4 @@ Pedido de Darío: probar el sitio publicado (Brave y teléfono real) antes de da
   sin interfaz en 7 tamaños; falta el teléfono real. Detalle en PROJECTS-LIBRERIA.md.
 - 2026-11-28 | Claude (chat) | Pedidos: backend (ruta /api/orders, stock en transacción, migración de columnas) y frontend (ventana de pedido, confirmación y Mis pedidos). Detalle en la sección Pedidos y en PROJECTS-LIBRERIA.md.
 - 2026-11-28 | Claude (chat) | Panel administrativo: rutas /api/admin, crear_admin.py y la página admin.html. Detalle en la sección Panel administrativo y en PROJECTS-LIBRERIA.md.
-- 2026-12-02 | Claude (chat) | Publicación para pruebas: se descartaron Hugging Face y Render; entrada WSGI wsgi_pythonanywhere.py (a2wsgi) lista para PythonAnywhere. Detalle en la sección Publicación para pruebas.
+- 2026-12-03 | Claude (chat) | Publicación para pruebas: sitio en PythonAnywhere con el modo ASGI (uvicorn); se descartaron Hugging Face, Render y a2wsgi. Detalle en la sección Publicación para pruebas.
